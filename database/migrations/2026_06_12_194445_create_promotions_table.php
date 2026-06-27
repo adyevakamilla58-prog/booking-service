@@ -17,25 +17,21 @@ return new class extends Migration
             $table->text('description');
             $table->string('image')->nullable();
 
-            // Тип акции для удобной логики на бэке
             $table->enum('type', [
-                'free_day',           // Акция 1: +1 день
-                'weekday_discount',   // Акция 2: скидка 20% в Пн-Чт
-                'payment_info',       // Акция 3: информация об оплате (не влияет на цену)
-                'fixed_package'       // Акция 4: фиксированная цена + бонус
+                'free_day',       
+                'weekday_discount',   
+                'payment_info',      
+                'fixed_package'     
             ])->default('payment_info');
 
             $table->boolean('is_active')->default(true);
             $table->date('starts_at');
             $table->date('ends_at');
 
-            // Значение скидки или фиксированной цены
-            $table->decimal('value', 8, 2)->nullable(); // 20.00 для 20%, 10000 для пакета
+            $table->decimal('value', 8, 2)->nullable(); 
 
-            // Для акций типа weekday_discount: [1,2,3,4] = Пн,Вт,Ср,Чт
             $table->json('applicable_days')->nullable();
 
-            // Текст бонуса (например, "Ужин в Теремке в подарок")
             $table->string('bonus_text')->nullable();
 
             $table->timestamps();

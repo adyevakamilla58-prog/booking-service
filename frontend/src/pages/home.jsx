@@ -33,7 +33,7 @@ export default function Home() {
             
             <section className="section" style={{ textAlign: 'center', marginBottom: '60px' }}>
                 <img 
-                    src="http://localhost:8000/img/sphere-2/54_n.jpg" 
+                    src="https://sweet-bear.42web.io/img/sphere-2/54_n.jpg"
                     alt="Глэмпинг Атмосфера" 
                     style={{
                         maxWidth: '400px',

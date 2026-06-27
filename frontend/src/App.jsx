@@ -11,7 +11,7 @@ import Payment from './pages/Payment';
 
 function App() {
     return (
-        <BrowserRouter>
+        <BrowserRouter basename="/frontend">
             <Routes>
                 <Route path="/" element={<Layout />}>
                     <Route index element={<Home />} />
@@ -21,7 +21,9 @@ function App() {
                     <Route path="rental" element={<Rental />} />
                     <Route path="sphere/:slug" element={<SphereDetail />} />
                     <Route path="my-bookings" element={<MyBookings />} />
-                    <Route path="payment" element={<Payment />} /> 
+                    <Route path="payment" element={<Payment />} />
+                    {/* Добавляем маршрут на случай 404 */}
+                    <Route path="*" element={<h1 style={{textAlign: 'center', padding: '50px'}}>Страница не найдена (404)</h1>} />
                 </Route>
             </Routes>
         </BrowserRouter>

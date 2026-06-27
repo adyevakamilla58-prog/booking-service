@@ -19,7 +19,7 @@ class RegisterController extends Controller
         \Log::info('Raw input: ' . $request->getContent());
 
         $data = $request->validate([
-            // ... ваши правила
+
         ]);
         $data = $request->validate([
             'name' => 'required|string|max:255',

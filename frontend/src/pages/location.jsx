@@ -11,12 +11,12 @@ export default function Location() {
                     <p><strong>Email:</strong> <a href="mailto:info@atmosphere-glamp.ru">email:glempingatmosfera@gmail.com</a></p>
                     <p><strong>Режим работы ресепшн:</strong> Ежедневно с 09:00 до 22:00</p>
                 </div>
-                
+
                 <div className="map-placeholder">
-                    <img 
-                        src="http://localhost:8000/img/sphere-2/locate.png" 
-                        alt="Карта расположения глэмпинга" 
-                        style={{ 
+                    <img
+                        src="https://sweet-bear.42web.io/img/sphere-2/locate.png"
+                        alt="Карта расположения глэмпинга"
+                        style={{
                             maxWidth: '1200px',
                             width: '100%',
                         }}

@@ -47,7 +47,6 @@ export default function Rental() {
         }
 
         try {
-
             const response = await api.get('/spheres/check-availability', {
                 params: {
                     check_in: checkIn,
@@ -86,11 +85,23 @@ export default function Rental() {
                 <form onSubmit={handleSearch} style={{ display: 'flex', gap: '15px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
                     <div className="form-group" style={{ flex: 1, minWidth: '200px' }}>
                         <label>Дата заезда</label>
-                        <input type="date" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} min={new Date().toISOString().split('T')[0]} required />
+                        <input 
+                            type="date" 
+                            value={checkIn} 
+                            onChange={(e) => setCheckIn(e.target.value)} 
+                            min={new Date().toISOString().split('T')[0]} 
+                            required 
+                        />
                     </div>
                     <div className="form-group" style={{ flex: 1, minWidth: '200px' }}>
                         <label>Дата выезда</label>
-                        <input type="date" value={checkOut} onChange={(e) => setCheckOut(e.target.value)} min={checkIn} required />
+                        <input 
+                            type="date" 
+                            value={checkOut} 
+                            onChange={(e) => setCheckOut(e.target.value)} 
+                            min={checkIn} 
+                            required 
+                        />
                     </div>
                     <button type="submit" className="btn btn-primary" style={{ marginBottom: '15px' }}>
                         Проверить наличие
@@ -109,7 +120,7 @@ export default function Rental() {
                             className="card"
                             key={sphere.id}
                         >
-                            <img src={`http://localhost:8000/${sphere['img-one']}`} alt={sphere.name} />
+                            <img src={`https://sweet-bear.42web.io/${sphere['img-one']}`} alt={sphere.name} />
                             <div className="card-body">
                                 <h3 className="card-title">{sphere.name}</h3>
                                 <p className="card-price">

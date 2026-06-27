@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder; // <-- Правильный Builder от Laravel
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Promotion extends Model
@@ -13,7 +13,7 @@ class Promotion extends Model
         'image',
         'type',
         'is_active',
-        'starts_at',    // Правильное имя колонки (как в миграции и сидере)
+        'starts_at',  
         'ends_at',
         'value',
         'applicable_days',
@@ -28,9 +28,6 @@ class Promotion extends Model
         'applicable_days' => 'array',
     ];
 
-    /**
-     * 1. Scope для получения ТОЛЬКО реально активных на данный момент акций
-     */
     public function scopeActive(Builder $query): Builder
     {
         $today = now()->toDateString();
@@ -40,19 +37,12 @@ class Promotion extends Model
             ->where('ends_at', '>=', $today);
     }
 
-    /**
-     * 2. ВОТ ЭТОГО МЕТОДА НЕ ХВАТАЛО!
-     * Именно его вызывает PromotionService через ->forDates()
-     */
     public function scopeForDates(Builder $query, string $checkIn): Builder
     {
         return $query->where('starts_at', '<=', $checkIn)
             ->where('ends_at', '>=', $checkIn);
     }
 
-    /**
-     * 3. Проверка применимости акции для будних дней
-     */
     public function isWeekdayApplicable(int $day): bool
     {
         if ($this->type !== 'weekday_discount') {

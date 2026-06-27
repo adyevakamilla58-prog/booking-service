@@ -10,17 +10,13 @@ class SphereSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Временно отключаем проверку внешних ключей, чтобы MySQL разрешил очистку
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
-        // 2. Очищаем таблицы в правильном порядке (сначала "дочерняя", потом "родительская")
         DB::table('bookings')->truncate();
         Sphere::truncate();
 
-        // 3. Включаем проверку внешних ключей обратно
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
-        // 4. Массив с 5 новыми сферами из вашего описания
         $spheres = [
             [
                 'name' => 'Сфера №1: Уют и комфорт',
@@ -109,7 +105,6 @@ class SphereSeeder extends Seeder
             ],
         ];
 
-        // 5. Создаем новые записи
         foreach ($spheres as $sphere) {
             Sphere::create($sphere);
         }

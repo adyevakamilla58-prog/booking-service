@@ -6,26 +6,36 @@ export default function Login() {
     const [login, setLogin] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setError(''); 
+        setError('');
+        setIsLoading(true);
 
         try {
-            const response = await api.post('/login', { login, password });
-            localStorage.setItem('auth_token', response.data.token);
+            const response = await api.post('/login', { 
+                login: login.trim(), 
+                password 
+            });
 
-            window.dispatchEvent(new Event('authChanged'));
-
-            navigate('/');
-        } catch (err) {
-            if (err.response?.status === 422) {
-                const messages = err.response.data.errors;
-                setError(messages.login ? messages.login[0] : 'Ошибка валидации');
-            } else {
-                setError('Произошла ошибка сервера. Попробуйте позже.');
+            if (response.data.token) {
+                localStorage.setItem('auth_token', response.data.token);
+                window.dispatchEvent(new Event('authChanged'));
+                
+                // Переходим на главную
+                navigate('/frontend/', { replace: true });
             }
+        } catch (err) {
+            console.error(err.response?.data);
+            if (err.response?.status === 422 || err.response?.status === 401) {
+                setError('Неверный логин или пароль');
+            } else {
+                setError('Ошибка сервера. Попробуйте позже.');
+            }
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -57,15 +67,19 @@ export default function Login() {
                         />
                     </div>
 
-                    {/* Показываем ошибку только если она есть */}
                     {error && (
-                        <p className="error-msg" style={{ display: 'block', textAlign: 'center', marginBottom: '15px', color: '#d32f2f' }}>
+                        <p style={{ color: '#d32f2f', textAlign: 'center', marginBottom: '15px' }}>
                             {error}
                         </p>
                     )}
 
-                    <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '10px' }}>
-                        Войти
+                    <button 
+                        type="submit" 
+                        className="btn btn-primary" 
+                        style={{ width: '100%', marginTop: '10px' }}
+                        disabled={isLoading}
+                    >
+                        {isLoading ? 'Вход...' : 'Войти'}
                     </button>
                 </form>
                 <p style={{ textAlign: 'center', marginTop: '15px', fontSize: '14px' }}>

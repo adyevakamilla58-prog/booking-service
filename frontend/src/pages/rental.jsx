@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios';
 
+const BACKEND_URL = 'http://adyevaha.beget.tech';
+
 export default function Rental() {
     const [spheres, setSpheres] = useState([]);
     const [filteredSpheres, setFilteredSpheres] = useState([]);
@@ -72,6 +74,15 @@ export default function Rental() {
         return Math.ceil((end - start) / (1000 * 60 * 60 * 24));
     };
 
+    const getNightsTitle = (number) => {
+        const lastDigit = number % 10;
+        const lastTwoDigits = number % 100;
+        if (lastTwoDigits >= 11 && lastTwoDigits <= 19) return `${number} ночей`;
+        if (lastDigit === 1) return `${number} ночь`;
+        if (lastDigit >= 2 && lastDigit <= 4) return `${number} ночи`;
+        return `${number} ночей`;
+    };
+
     if (loading) {
         return <main><h1 className="page-title">Аренда сферы</h1><div style={{ textAlign: 'center', padding: '50px' }}>Загрузка...</div></main>;
     }
@@ -114,18 +125,28 @@ export default function Rental() {
                 {filteredSpheres.map((sphere) => {
                     const nights = calculateNights();
                     const totalPrice = nights > 0 ? sphere.price * nights : sphere.price;
+                    
+                    const imageFile = sphere['img-one'].startsWith('/') 
+                        ? sphere['img-one'].slice(1) 
+                        : sphere['img-one'];
+
+                    const fullImageUrl = imageFile.startsWith('img/')
+                        ? `${BACKEND_URL}/${imageFile}`
+                        : `${BACKEND_URL}/img/${imageFile}`;
+
                     return (
                         <Link
                             to={searchPerformed ? `/sphere/${sphere.slug}?check_in=${checkIn}&check_out=${checkOut}` : `/sphere/${sphere.slug}`}
                             className="card"
                             key={sphere.id}
                         >
-                            <img src={`https://sweet-bear.42web.io/${sphere['img-one']}`} alt={sphere.name} />
+                            <img src={fullImageUrl} alt={sphere.name} />
+                            
                             <div className="card-body">
                                 <h3 className="card-title">{sphere.name}</h3>
                                 <p className="card-price">
                                     {sphere.price.toLocaleString('ru-RU')} ₽ / сутки
-                                    {nights > 0 && <><br />{totalPrice.toLocaleString('ru-RU')} ₽ за {nights} ноч{nights > 1 ? 'ей' : 'ь'}</>}
+                                    {nights > 0 && <><br />{totalPrice.toLocaleString('ru-RU')} ₽ за {getNightsTitle(nights)}</>}
                                 </p>
                                 <button className="btn btn-primary" style={{ width: '100%' }}>
                                     {searchPerformed ? 'Бронировать' : 'Подробнее'}

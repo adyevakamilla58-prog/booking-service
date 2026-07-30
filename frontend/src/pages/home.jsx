@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios';
 
+const BASE_URL = 'http://adyevaha.beget.tech';
+
 export default function Home() {
     const [promotions, setPromotions] = useState([]);
     const [loadingPromos, setLoadingPromos] = useState(true);
@@ -33,40 +35,50 @@ export default function Home() {
             
             <section className="section" style={{ textAlign: 'center', marginBottom: '60px' }}>
                 <img 
-                    src="https://sweet-bear.42web.io/img/sphere-2/54_n.jpg"
+                    src={`${BASE_URL}/img/sphere-2/54_n.jpg`}
                     alt="Глэмпинг Атмосфера" 
                     style={{
                         maxWidth: '400px',
                         width: '100%',
                         height: 'auto',
-                        borderRadius: '12px',
-                        boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-                        marginBottom: '20px'
-                    }} 
+                        borderRadius: 'var(--radius)',
+                        boxShadow: 'var(--shadow)',
+                        marginBottom: '25px'
+                    }}
                 />
-                <p style={{ fontSize: '20px', fontStyle: 'italic', color: 'var(--light-text)', maxWidth: '800px', margin: '0 auto' }}>
-                    «Природа без отказа от комфорта. Гламур в сердце дикой природы.»
+                <p style={{ fontSize: '18px', lineHeight: '1.8', color: 'var(--text)', maxWidth: '800px', margin: '0 auto' }}>
+                    Добро пожаловать в глэмпинг «Атмосфера» — идеальное место для отдыха от городской суеты. 
+                    Насладитесь комфортом современных купольных сфер среди нетронутой природы.
                 </p>
             </section>
 
-            <section style={{ marginBottom: '40px' }}>
-                <h2 style={{ marginBottom: '30px', color: 'var(--primary-dark)', textAlign: 'center' }}>Актуальные акции</h2>
+            <section className="section">
+                <h2 style={{ marginBottom: '30px', textAlign: 'center' }}>Акции и спецпредложения</h2>
                 
                 {loadingPromos ? (
-                    <div style={{ textAlign: 'center', padding: '40px' }}>Загрузка акций...</div>
+                    <div style={{ textAlign: 'center', padding: '30px', color: '#888' }}>Загрузка акций...</div>
                 ) : promotions.length === 0 ? (
-                    <p style={{ textAlign: 'center', color: 'var(--light-text)' }}>На данный момент активных акций нет. Следите за обновлениями!</p>
+                    <p style={{ textAlign: 'center', color: '#888' }}>На данный момент активных акций нет.</p>
                 ) : (
-                    <div className="grid">
+                    <div style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                        gap: '25px'
+                    }}>
                         {promotions.map((promo) => (
-                            <div key={promo.id} className="card" style={{ display: 'flex', flexDirection: 'column', border: '2px solid var(--primary)' }}>
-                                <div className="card-body" style={{ flex: 1 }}>
-                                    <h3 className="card-title" style={{ marginBottom: '10px' }}>{promo.title}</h3>
+                            <div key={promo.id} className="card" style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+                                <div className="card-body" style={{ flex: '1 0 auto' }}>
+                                    <h3 className="card-title" style={{ color: 'var(--primary)', marginBottom: '10px' }}>
+                                        {promo.title}
+                                    </h3>
                                     
                                     <p style={{ 
-                                        color: 'var(--primary)', 
-                                        fontWeight: 'bold', 
-                                        fontSize: '1.1rem',
+                                        fontWeight: '600', 
+                                        color: 'var(--secondary)', 
+                                        background: '#f0fdf4', 
+                                        padding: '5px 10px', 
+                                        borderRadius: '5px',
+                                        display: 'inline-block',
                                         marginBottom: '15px' 
                                     }}>
                                         {promo.bonus_text || (promo.value ? `Выгода: ${promo.value}${promo.type === 'weekday_discount' ? '%' : ' ₽'}` : 'Специальное предложение')}

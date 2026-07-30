@@ -23,9 +23,8 @@ export default function Login() {
             if (response.data.token) {
                 localStorage.setItem('auth_token', response.data.token);
                 window.dispatchEvent(new Event('authChanged'));
-                
-                // Переходим на главную
-                navigate('/frontend/', { replace: true });
+
+                navigate('/', { replace: true });
             }
         } catch (err) {
             console.error(err.response?.data);
@@ -41,9 +40,9 @@ export default function Login() {
 
     return (
         <main>
-            <h1 className="page-title">Вход в личный кабинет</h1>
-            <div className="form-box">
-                <form onSubmit={handleSubmit}>
+            <h1 className="page-title">Авторизация</h1>
+            <div className="auth-container">
+                <form onSubmit={handleSubmit} className="auth-form">
                     <div className="form-group">
                         <label htmlFor="login">Логин</label>
                         <input
@@ -78,7 +77,7 @@ export default function Login() {
                         className="btn btn-primary" 
                         style={{ width: '100%', marginTop: '10px' }}
                         disabled={isLoading}
-                    >
+                    >\
                         {isLoading ? 'Вход...' : 'Войти'}
                     </button>
                 </form>

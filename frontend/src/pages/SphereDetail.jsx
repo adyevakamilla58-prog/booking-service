@@ -19,8 +19,7 @@ export default function SphereDetail() {
 
     const [bookingError, setBookingError] = useState('');
 
-    // === ИСПРАВЛЕННАЯ ФУНКЦИЯ ДЛЯ КАРТИНОК ===
-    const BASE_URL = 'https://sweet-bear.42web.io';
+    const BASE_URL = 'http://adyevaha.beget.tech';
 
     const formatImagePath = (path) => {
         if (!path) return '';

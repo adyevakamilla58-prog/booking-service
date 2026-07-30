@@ -1,4 +1,3 @@
-// /home/workdir/attachments/layout.jsx
 import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import api from '../api/axios';

@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-    baseURL: 'https://sweet-bear.42web.io/api',
+    baseURL: 'http://adyevaha.beget.tech/api',   
     headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
@@ -9,7 +9,6 @@ const api = axios.create({
     timeout: 15000,
 });
 
-// Добавляем токен в каждый запрос
 api.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem('auth_token');
@@ -21,7 +20,7 @@ api.interceptors.request.use(
     (error) => Promise.reject(error)
 );
 
-// Обработка 401
+
 api.interceptors.response.use(
     (response) => response,
     (error) => {

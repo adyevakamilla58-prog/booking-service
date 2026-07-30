@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react' // или твой плагин
+import react from '@vitejs/plugin-react' 
 
 export default defineConfig({
   plugins: [react()],
-  base: './', // <-- ОБЯЗАТЕЛЬНО С ТОЧКОЙ, чтобы пути стали относительными
+  base: './', 
 })

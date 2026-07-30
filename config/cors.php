@@ -1,7 +1,10 @@
 <?php
 
 return [
+<<<<<<< HEAD
 
+=======
+>>>>>>> 1fc4a87831829368a4a572fee60969f19096103c
     'paths' => ['api/*', 'sanctum/csrf-cookie'],
 
     'allowed_methods' => ['*'],

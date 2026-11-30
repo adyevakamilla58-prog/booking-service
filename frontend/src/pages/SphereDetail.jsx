@@ -11,6 +11,8 @@ export default function SphereDetail() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
+    const [phone, setPhone] = useState('');
+
     const [bookingData, setBookingData] = useState({
         check_in: '',
         check_out: '',
@@ -19,7 +21,7 @@ export default function SphereDetail() {
 
     const [bookingError, setBookingError] = useState('');
 
-    const BASE_URL = 'http://adyevaha.beget.tech';
+    const BASE_URL = '';
 
     const formatImagePath = (path) => {
         if (!path) return '';
@@ -27,6 +29,34 @@ export default function SphereDetail() {
         if (cleanPath.startsWith('http')) return cleanPath;
         cleanPath = cleanPath.replace(/^img\//, '');
         return `${BASE_URL}/img/${cleanPath}`;
+    };
+
+    const formatPhone = (value) => {
+        let digits = value.replace(/\D/g, '');
+        if (!digits) return '';
+
+        if (digits[0] === '8') {
+            digits = '7' + digits.slice(1);
+        } else if (digits[0] !== '7') {
+            digits = '7' + digits;
+        }
+
+        digits = digits.slice(0, 11);
+
+        let result = '+7';
+        if (digits.length > 1) {
+            result += ' (' + digits.slice(1, 4);
+        }
+        if (digits.length > 4) {
+            result += ') ' + digits.slice(4, 7);
+        }
+        if (digits.length > 7) {
+            result += '-' + digits.slice(7, 9);
+        }
+        if (digits.length > 9) {
+            result += '-' + digits.slice(9, 11);
+        }
+        return result;
     };
 
     useEffect(() => {
@@ -64,9 +94,16 @@ export default function SphereDetail() {
         e.preventDefault();
         setBookingError('');
 
-        if (!localStorage.getItem('auth_token')) {
+        const token = localStorage.getItem('auth_token');
+        if (!token) {
             alert('Для бронирования необходимо войти в аккаунт');
             navigate('/login');
+            return;
+        }
+
+        const phoneDigits = phone.replace(/\D/g, '');
+        if (phoneDigits.length !== 11) {
+            setBookingError('Введите номер телефона полностью (11 цифр)');
             return;
         }
 
@@ -75,7 +112,10 @@ export default function SphereDetail() {
                 sphere_id: sphere.id,
                 check_in: bookingData.check_in,
                 check_out: bookingData.check_out,
-                persons: bookingData.persons
+                persons: bookingData.persons,
+                phone: phone,
+            }, {
+                headers: { Authorization: `Bearer ${token}` }
             });
 
             const rawData = response.data;
@@ -98,7 +138,14 @@ export default function SphereDetail() {
             navigate(`/payment?${params.toString()}`);
 
         } catch (err) {
-            setBookingError(err.response?.data?.error || 'Ошибка при создании бронирования');
+            const validationErrors = err.response?.data?.errors;
+            const firstValidationError = validationErrors ? Object.values(validationErrors)[0]?.[0] : null;
+            setBookingError(
+                firstValidationError ||
+                err.response?.data?.error ||
+                err.response?.data?.message ||
+                'Ошибка при создании бронирования'
+            );
         }
     };
 
@@ -108,7 +155,7 @@ export default function SphereDetail() {
 
     if (loading) return <main><div style={{ textAlign: 'center', padding: '50px' }}>Загрузка...</div></main>;
 
-    if (error || !sphere) {
+if (error || !sphere) {
         return (
             <main>
                 <div style={{ textAlign: 'center', padding: '50px' }}>
@@ -119,44 +166,53 @@ export default function SphereDetail() {
         );
     }
 
+    const photos = Array.isArray(sphere.gallery) && sphere.gallery.length > 0
+        ? sphere.gallery
+        : [sphere['img-one'], sphere['img-two'], sphere['img-three'], sphere['img-four'], sphere['img-five']].filter(Boolean);
+
     return (
         <main>
             <h1 className="page-title">{sphere.name}</h1>
 
             <div className="sphere-gallery">
-                <img
-                    src={formatImagePath(sphere['img-one'])}
-                    alt={sphere.name}
-                    className="main-image"
-                />
+                {photos[0] && (
+                    <img
+                        src={formatImagePath(photos[0])}
+                        alt={sphere.name}
+                        className="main-image"
+                    />
+                )}
 
-                <div style={{ display: 'grid', gridTemplateRows: '1fr 1fr', gap: '10px' }}>
-                    <img
-                        src={formatImagePath(sphere['img-two'])}
-                        alt="Фото 2"
-                        className="small"
-                    />
-                    <img
-                        src={formatImagePath(sphere['img-three'])}
-                        alt="Фото 3"
-                        className="small"
-                    />
+                {photos.length > 1 && (
+                    <div style={{ display: 'grid', gridTemplateRows: photos[2] ? '1fr 1fr' : '1fr', gap: '10px' }}>
+                        <img
+                            src={formatImagePath(photos[1])}
+                            alt="Фото 2"
+                            className="small"
+                        />
+                        {photos[2] && (
+                            <img
+                                src={formatImagePath(photos[2])}
+                                alt="Фото 3"
+                                className="small"
+                            />
+                        )}
+                    </div>
+                )}
+            </div>
+
+            {photos.length > 3 && (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '10px', marginBottom: '30px' }}>
+                    {photos.slice(3).map((img, idx) => (
+                        <img
+                            key={idx}
+                            src={formatImagePath(img)}
+                            alt={`Фото ${idx + 4}`}
+                            style={{ width: '100%', height: '150px', objectFit: 'cover', borderRadius: 'var(--radius)' }}
+                        />
+                    ))}
                 </div>
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '30px' }}>
-                <img
-                    src={formatImagePath(sphere['img-four'])}
-                    alt="Фото 4"
-                    style={{ width: '100%', height: '150px', objectFit: 'cover', borderRadius: 'var(--radius)' }}
-                />
-                <img
-                    src={formatImagePath(sphere['img-five'])}
-                    alt="Фото 5"
-                    style={{ width: '100%', height: '150px', objectFit: 'cover', borderRadius: 'var(--radius)' }}
-                />
-            </div>
-
+            )}
             <div className="sphere-info">
                 <div className="info-item">
                     <div className="info-label">Вместимость</div>
@@ -182,6 +238,18 @@ export default function SphereDetail() {
 
                 <h3 style={{ marginBottom: '20px' }}>Забронировать сферу</h3>
                 <form onSubmit={handleBooking} style={{ maxWidth: '500px' }}>
+                    <div className="form-group">
+                        <label htmlFor="phone">Телефон для связи *</label>
+                        <input
+                            type="tel"
+                            id="phone"
+                            value={phone}
+                            onChange={(e) => setPhone(formatPhone(e.target.value))}
+                            placeholder="+7 (999) 123-45-67"
+                            maxLength={18}
+                            required
+                        />
+                    </div>
                     <div className="form-group">
                         <label>Дата заезда</label>
                         <input

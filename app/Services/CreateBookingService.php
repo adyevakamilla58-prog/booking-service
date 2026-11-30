@@ -8,12 +8,15 @@ use App\Models\Booking;
 class CreateBookingService
 {
     private PromotionService $promotionService;
-    public function __construct(PromotionService $promotionService)
+    private Bitrix24Service $bitrix24Service;
+
+    public function __construct(PromotionService $promotionService, Bitrix24Service $bitrix24Service)
     {
         $this->promotionService = $promotionService;
+        $this->bitrix24Service = $bitrix24Service;
     }
 
-    public function store(int $userId, int $sphereId, string $checkIn, string $checkOut, int $persons): array
+    public function store(int $userId, int $sphereId, string $checkIn, string $checkOut, int $persons, string $phone): array
     {
         $sphere = Sphere::findOrFail($sphereId);
 
@@ -31,13 +34,17 @@ class CreateBookingService
         }
 
         $booking = Booking::create([
-            'user_id' => $userId,
-            'sphere_id' => $sphereId,
-            'check_in' => $checkIn,
-            'check_out' => $calculation['updated_check_out'],
-            'persons' => $persons,
-            'status' => 'new',
+            'user_id'     => $userId,
+            'phone'       => $phone,
+            'sphere_id'   => $sphereId,
+            'check_in'    => $checkIn,
+            'check_out'   => $calculation['updated_check_out'],
+            'persons'     => $persons,
+            'total_price' => $calculation['final_price'],
+            'status'      => 'new',
         ]);
+
+        $this->bitrix24Service->createLeadFromBooking($booking);
 
         return [
             'booking' => $booking,

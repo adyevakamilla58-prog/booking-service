@@ -81,6 +81,9 @@ export default function Layout() {
                             {user && (
                                 <li><Link to="/my-bookings">Мои бронирования</Link></li>
                             )}
+                            {user?.role === 'admin' && (
+                                <li><Link to="/admin" style={{ color: '#d32f2f', fontWeight: '600' }}>Админка</Link></li>
+                            )}
                         </ul>
                     </nav>
 

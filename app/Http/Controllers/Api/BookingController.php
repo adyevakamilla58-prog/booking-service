@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use App\Services\CreateBookingService;
 use App\Services\GetBookingService;
 use App\Services\UpdateBookingService;
@@ -10,6 +11,9 @@ use App\Services\ConfirmBookingService;
 use App\Services\DestroyBookingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+
 class BookingController extends Controller
 {
     private CreateBookingService $createBookingService;
@@ -37,9 +41,10 @@ class BookingController extends Controller
     {
         $request->validate([
             'sphere_id' => 'required|integer|exists:spheres,id',
-            'check_in' => 'required|date|after_or_equal:today',
+            'check_in'  => 'required|date|after_or_equal:today',
             'check_out' => 'required|date|after:check_in',
-            'persons' => 'required|integer|min:1',
+            'persons'   => 'required|integer|min:1',
+            'phone'     => 'required|string|max:30',
         ]);
 
         try {
@@ -48,12 +53,13 @@ class BookingController extends Controller
                 $request->sphere_id,
                 $request->check_in,
                 $request->check_out,
-                $request->persons
+                $request->persons,
+                $request->phone
             );
 
             return response()->json([
                 'message' => 'Бронирование успешно создано',
-                'data' => $result['booking'],
+                'data'    => $result['booking'],
                 'pricing' => $result['pricing']
             ], 201);
 
@@ -109,6 +115,74 @@ class BookingController extends Controller
             $this->destroyBookingService->destroy(Auth::id(), $id);
             return response()->json([
                 'message' => 'Бронирование удалено'
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 422);
+        }
+    }
+
+    public function pay(Request $request, int $id)
+    {
+        try {
+            $booking = Booking::with('sphere')->where('id', $id)->firstOrFail();
+
+            if ($booking->user_id !== Auth::id()) {
+                return response()->json(['error' => 'Доступ запрещён'], 403);
+            }
+
+            if ($booking->payment_status === 'succeeded') {
+                return response()->json(['error' => 'Бронь уже оплачена'], 409);
+            }
+
+            // Берём сумму из total_price, либо из сферы * кол-во ночей как запасной вариант
+            $amountValue = $booking->total_price;
+            if (!$amountValue) {
+                $nights = max(1, \Illuminate\Support\Carbon::parse($booking->check_in)->diffInDays($booking->check_out));
+                $amountValue = ($booking->sphere->price ?? 0) * $nights;
+                $booking->total_price = $amountValue;
+            }
+
+            $response = Http::withBasicAuth(
+                config('services.yookassa.shop_id'),
+                config('services.yookassa.secret_key')
+            )
+                ->withHeaders([
+                    'Idempotence-Key' => (string) Str::uuid(),
+                ])
+                ->post('https://api.yookassa.ru/v3/payments', [
+                    'amount' => [
+                        'value'    => number_format((float) $amountValue, 2, '.', ''),
+                        'currency' => 'RUB',
+                    ],
+                    'capture' => true,
+                    'confirmation' => [
+                        'type'       => 'redirect',
+                        'return_url' => rtrim(config('app.url'), '/') . '/my-bookings',
+
+//                        'return_url' => rtrim(config('app.url'), '/') . '/booking/success?booking_id=' . $booking->id,
+                    ],
+                    'description' => "Оплата брони #{$booking->id} (" . ($booking->sphere->name ?? "Сфера #{$booking->sphere_id}") . ")",
+                    'metadata' => [
+                        'booking_id' => $booking->id,
+                        'user_id'    => $booking->user_id,
+                    ],
+                ]);
+
+            $payment = $response->throw()->json();
+            $confirmationUrl = $payment['confirmation']['confirmation_url'] ?? null;
+
+            $booking->update([
+                'total_price'    => $amountValue,
+                'payment_id'     => $payment['id'],
+                'payment_status' => $payment['status'] ?? 'pending',
+                'payment_url'    => $confirmationUrl,
+            ]);
+
+            return response()->json([
+                'booking_id'       => $booking->id,
+                'payment_id'       => $payment['id'],
+                'confirmation_url' => $confirmationUrl,
+                'booking'          => $booking->fresh(),
             ], 200);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 422);

@@ -77,7 +77,7 @@ export default function Login() {
                         className="btn btn-primary" 
                         style={{ width: '100%', marginTop: '10px' }}
                         disabled={isLoading}
-                    >\
+                    >
                         {isLoading ? 'Вход...' : 'Войти'}
                     </button>
                 </form>

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios';
 
-const BACKEND_URL = 'http://adyevaha.beget.tech';
+const BACKEND_URL = '';
 
 export default function Rental() {
     const [spheres, setSpheres] = useState([]);
@@ -96,22 +96,22 @@ export default function Rental() {
                 <form onSubmit={handleSearch} style={{ display: 'flex', gap: '15px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
                     <div className="form-group" style={{ flex: 1, minWidth: '200px' }}>
                         <label>Дата заезда</label>
-                        <input 
-                            type="date" 
-                            value={checkIn} 
-                            onChange={(e) => setCheckIn(e.target.value)} 
-                            min={new Date().toISOString().split('T')[0]} 
-                            required 
+                        <input
+                            type="date"
+                            value={checkIn}
+                            onChange={(e) => setCheckIn(e.target.value)}
+                            min={new Date().toISOString().split('T')[0]}
+                            required
                         />
                     </div>
                     <div className="form-group" style={{ flex: 1, minWidth: '200px' }}>
                         <label>Дата выезда</label>
-                        <input 
-                            type="date" 
-                            value={checkOut} 
-                            onChange={(e) => setCheckOut(e.target.value)} 
-                            min={checkIn} 
-                            required 
+                        <input
+                            type="date"
+                            value={checkOut}
+                            onChange={(e) => setCheckOut(e.target.value)}
+                            min={checkIn}
+                            required
                         />
                     </div>
                     <button type="submit" className="btn btn-primary" style={{ marginBottom: '15px' }}>
@@ -125,9 +125,9 @@ export default function Rental() {
                 {filteredSpheres.map((sphere) => {
                     const nights = calculateNights();
                     const totalPrice = nights > 0 ? sphere.price * nights : sphere.price;
-                    
-                    const imageFile = sphere['img-one'].startsWith('/') 
-                        ? sphere['img-one'].slice(1) 
+
+                    const imageFile = sphere['img-one'].startsWith('/')
+                        ? sphere['img-one'].slice(1)
                         : sphere['img-one'];
 
                     const fullImageUrl = imageFile.startsWith('img/')
@@ -141,7 +141,7 @@ export default function Rental() {
                             key={sphere.id}
                         >
                             <img src={fullImageUrl} alt={sphere.name} />
-                            
+
                             <div className="card-body">
                                 <h3 className="card-title">{sphere.name}</h3>
                                 <p className="card-price">

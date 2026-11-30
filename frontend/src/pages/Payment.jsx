@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import api from '../api/axios';
 
 export default function Payment() {
-    const navigate = useNavigate();
     const [searchParams] = useSearchParams();
 
     const [bookingData, setBookingData] = useState({
@@ -18,7 +17,6 @@ export default function Payment() {
     });
 
     const [isLoading, setIsLoading] = useState(false);
-    const [isSuccess, setIsSuccess] = useState(false);
     const [error, setError] = useState('');
 
     useEffect(() => {
@@ -55,27 +53,27 @@ export default function Payment() {
         setError('');
 
         try {
-            await new Promise(resolve => setTimeout(resolve, 1500));
-
             const token = localStorage.getItem('auth_token');
 
             if (!token) {
                 throw new Error('Сессия истекла. Пожалуйста, войдите в аккаунт снова.');
             }
 
-            await api.post(`/bookings/${bookingData.booking_id}/confirm`, {}, {
+            const response = await api.post(`/bookings/${bookingData.booking_id}/pay`, {}, {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
             });
 
-            setIsSuccess(true);
+            const paymentUrl = response.data?.payment_url || response.data?.confirmation_url || response.data?.url;
 
-            setTimeout(() => {
-                navigate('/my-bookings');
-            }, 2000);
+            if (paymentUrl) {
+                window.location.href = paymentUrl;
+            } else {
+                throw new Error('Сервер не вернул ссылку на оплату ЮKassa');
+            }
         } catch (err) {
-            const serverError = err.response?.data?.error || err.message || 'Неизвестная ошибка';
+            const serverError = err.response?.data?.error || err.response?.data?.message || err.message || 'Неизвестная ошибка';
             setError(`Ошибка оплаты: ${serverError}`);
             setIsLoading(false);
             console.error('Детали ошибки:', err);
@@ -107,11 +105,7 @@ export default function Payment() {
         <main>
             <h1 className="page-title">Оплата бронирования</h1>
 
-            <div style={{
-                maxWidth: '600px',
-                margin: '0 auto'
-            }}>
-
+            <div style={{ maxWidth: '600px', margin: '0 auto' }}>
                 <div style={{
                     background: 'var(--white)',
                     borderRadius: 'var(--radius)',
@@ -151,7 +145,6 @@ export default function Payment() {
                         </div>
                     </div>
 
-
                     <div style={{
                         background: '#f8f9fa',
                         borderRadius: '8px',
@@ -183,65 +176,36 @@ export default function Payment() {
                         </p>
                     )}
 
-                    {isSuccess ? (
-                        <div style={{ textAlign: 'center', padding: '20px 0' }}>
-                            <div style={{
-                                width: '60px',
-                                height: '60px',
-                                borderRadius: '50%',
-                                background: '#4caf50',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                margin: '0 auto 15px',
-                                fontSize: '30px',
-                                color: 'white'
-                            }}>
-                                ✓
-                            </div>
-                            <h3 style={{ color: '#4caf50', marginBottom: '10px' }}>Оплата прошла успешно!</h3>
-                            <p style={{ color: '#666' }}>Перенаправляем в "Мои бронирования"...</p>
-                        </div>
-                    ) : (
-                        <button
-                            onClick={handlePayment}
-                            className="btn btn-primary"
-                            style={{
-                                width: '100%',
-                                padding: '16px',
-                                fontSize: '18px',
-                                fontWeight: 'bold',
-                                opacity: isLoading ? 0.7 : 1,
-                                cursor: isLoading ? 'not-allowed' : 'pointer'
-                            }}
-                            disabled={isLoading}
-                        >
-                            {isLoading ? (
-                                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
-                                    <span style={{
-                                        display: 'inline-block',
-                                        width: '20px',
-                                        height: '20px',
-                                        border: '3px solid white',
-                                        borderTopColor: 'transparent',
-                                        borderRadius: '50%',
-                                        animation: 'spin 1s linear infinite'
-                                    }}></span>
-                                    Обработка платежа...
-                                </span>
-                            ) : (
-                                `Оплатить ${bookingData.total_price.toLocaleString('ru-RU')} ₽`
-                            )}
-                        </button>
-                    )}
-
-                    <div style={{
-                        marginTop: '20px',
-                        textAlign: 'center',
-                        fontSize: '12px',
-                        color: '#888'
-                    }}>
-                    </div>
+                    <button
+                        onClick={handlePayment}
+                        className="btn btn-primary"
+                        style={{
+                            width: '100%',
+                            padding: '16px',
+                            fontSize: '18px',
+                            fontWeight: 'bold',
+                            opacity: isLoading ? 0.7 : 1,
+                            cursor: isLoading ? 'not-allowed' : 'pointer'
+                        }}
+                        disabled={isLoading}
+                    >
+                        {isLoading ? (
+                            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+                                <span style={{
+                                    display: 'inline-block',
+                                    width: '20px',
+                                    height: '20px',
+                                    border: '3px solid white',
+                                    borderTopColor: 'transparent',
+                                    borderRadius: '50%',
+                                    animation: 'spin 1s linear infinite'
+                                }}></span>
+                                Переход к оплате...
+                            </span>
+                        ) : (
+                            `Оплатить ${bookingData.total_price.toLocaleString('ru-RU')} ₽`
+                        )}
+                    </button>
                 </div>
             </div>
 

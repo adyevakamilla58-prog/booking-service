@@ -1,4 +1,4 @@
-const BASE_URL = 'http://adyevaha.beget.tech';
+const BASE_URL = '';
 
 export default function Location() {
     return (

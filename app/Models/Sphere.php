@@ -8,10 +8,15 @@ use Illuminate\Database\Eloquent\Model;
 class Sphere extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'name', 'slug', 'description', 'price', 'persons', 'size',
         'img-one', 'img-two', 'img-three', 'img-four', 'img-five',
-        'is_promo', 'is_active'
+        'gallery', 'is_promo', 'is_active'
+    ];
+
+    protected $casts = [
+        'gallery' => 'array',
     ];
 
     public function bookings()
